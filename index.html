@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NindyAudio PRO v3.4 — GAME 3D HOREG VILLAGE (SESUAI MENTAHAN)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141824'/%3E%3Cpath d='M7 24 L11 8 L15 18 L19 6 L23 22 L26 14' stroke='%236C63FF' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/panels.css">
+<link rel="stylesheet" href="css/game3d.css">
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<!-- ===================== HEADER ===================== -->
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-logo" viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M7 24 L11 8 L15 18 L19 6 L23 22 L26 14" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    <div class="brand-text">NINDY<span>AUDIO</span><em>PRO</em></div>
+  </div>
+  <div class="top-chips">
+    <span class="chip" id="engine-chip" title="Status Web Audio Engine">ENGINE · STANDBY</span>
+    <span class="chip" id="bpm-chip" title="Estimasi BPM dari audio">BPM · --</span>
+    <span class="chip chip-dark" id="clock-chip">--:--</span>
+    <span class="chip" id="ver-chip" title="Versi">v3.4 GAME 3D MENTAHAN</span>
+  </div>
+  <div class="top-right">
+    <div class="accent-dots" title="Warna aksen">
+      <button class="accent-dot" data-c="#FFB300" style="--c:#FFB300"></button>
+      <button class="accent-dot" data-c="#6C63FF" style="--c:#6C63FF"></button>
+      <button class="accent-dot" data-c="#00D9FF" style="--c:#00D9FF"></button>
+      <button class="accent-dot" data-c="#3DDC84" style="--c:#3DDC84"></button>
+      <button class="accent-dot" data-c="#FF4D94" style="--c:#FF4D94"></button>
+    </div>
+    <div class="master-mini" title="Volume master mini">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="var(--accent)"/><path d="M16 8a5 5 0 010 8" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input type="range" id="master-vol" min="0" max="100" value="85">
+    </div>
+  </div>
+</header>
+
+<main class="app">
+
+<!-- ===================== PLAYER RACK ===================== -->
+<section class="rack player-rack">
+  <div class="rack-head">
+    <div class="rack-title"><span class="rack-led" id="player-led"></span> SOURCE PLAYER</div>
+    <div class="deck-switch">
+      <button id="deck-a" class="deck-btn active">DECK A</button>
+      <button id="deck-b" class="deck-btn">DECK B</button>
+    </div>
+  </div>
+
+  <div class="player-grid">
+    <div class="player-left">
+      <div class="src-tabs" id="src-tabs">
+        <button class="src-tab active" data-src="file">FILE</button>
+        <button class="src-tab" data-src="url">URL</button>
+        <button class="src-tab" data-src="yt">YOUTUBE</button>
+        <button class="src-tab" data-src="tt">TIKTOK</button>
+      </div>
+
+      <div class="src-panel" id="src-panel-file">
+        <div class="drop-zone" id="drop-zone">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          <div class="dz-text">Tarik &amp; lepas file di sini<br><small>MP3 · WAV · FLAC · OGG · M4A · <b>MP4</b> · WEBM · MKV</small></div>
+          <button class="btn" id="btn-browse">PILIH FILE</button>
+          <input type="file" id="file-input" accept="audio/*,video/*,.mp3,.wav,.flac,.ogg,.m4a,.aac,.opus,.mp4,.webm,.mkv,.mov" hidden>
+        </div>
+        <div class="file-name" id="file-name">Belum ada file</div>
+      </div>
+
+      <div class="src-panel" id="src-panel-url" hidden>
+        <label class="src-label">URL media langsung (audio / video)</label>
+        <div class="src-row">
+          <input type="text" id="url-input" class="text-input" placeholder="https://contoh.com/lagu.mp3 atau video.mp4">
+          <button class="btn btn-primary" id="url-load">MUAT</button>
+        </div>
+        <div class="src-note">URL dengan izin CORS mendapat efek penuh (EQ · Mixer · Crossover · Lighting sync). Tanpa CORS: mode DIRECT (putar tanpa efek).</div>
+      </div>
+
+      <div class="src-panel" id="src-panel-yt" hidden>
+        <label class="src-label">YouTube — tempel URL video</label>
+        <div class="src-row">
+          <input type="text" id="yt-input" class="text-input" placeholder="https://www.youtube.com/watch?v=... atau youtu.be/... atau shorts">
+          <button class="btn btn-primary" id="yt-load">MUAT</button>
+        </div>
+        <div class="src-note">Mode EMBED: diputar via player resmi YouTube. Karena keamanan browser (CORS), audio embed tidak bisa lewat EQ — lighting pakai sinkronisasi simulasi BPM.</div>
+      </div>
+
+      <div class="src-panel" id="src-panel-tt" hidden>
+        <label class="src-label">TikTok — tempel URL video</label>
+        <div class="src-row">
+          <input type="text" id="tt-input" class="text-input" placeholder="https://www.tiktok.com/@user/video/1234567890">
+          <button class="btn btn-primary" id="tt-load">MUAT</button>
+        </div>
+        <div class="src-note">Mode EMBED: diputar via player resmi TikTok (kontrol ada di pemutar embed). Pakai URL lengkap yang mengandung /video/&lt;id&gt;.</div>
+      </div>
+
+      <div class="now-playing">
+        <span class="np-deck" id="deck-badge">GRAPH</span>
+        <span class="np-title" id="deck-title">— tidak ada sumber —</span>
+      </div>
+
+      <div class="transport">
+        <button class="t-btn" id="btn-play" title="Play (Space)">
+          <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+        </button>
+        <button class="t-btn" id="btn-pause" title="Pause (Space)">
+          <svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+        </button>
+        <button class="t-btn" id="btn-stop" title="Stop">
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
+        </button>
+        <button class="t-btn toggle-btn" id="btn-loop" title="Loop">
+          <svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8.5H9A4.5 4.5 0 004.5 13v.5H2V13A7 7 0 019 6h8V3zM7 21l-4-4 4-4v3.5h8a4.5 4.5 0 004.5-4.5v-.5h2.5v.5a7 7 0 01-7 7H7v3z" fill="currentColor"/></svg>
+        </button>
+        <button class="t-btn rec-btn" id="btn-rec" title="Rekam output master (webm)">
+          <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>
+          <span id="rec-time" class="rec-time"></span>
+        </button>
+        <div class="seek-wrap">
+          <input type="range" id="seek-bar" min="0" max="1000" value="0" step="1">
+          <div class="times"><span id="time-cur">0:00</span><span id="time-dur">0:00</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <div class="screen" id="media-screen">
+        <div class="no-signal" id="no-signal"><span></span>NO SIGNAL</div>
+        <video id="video-a" playsinline></video>
+        <video id="video-b" playsinline></video>
+        <video id="vdirect-a" playsinline></video>
+        <video id="vdirect-b" playsinline></video>
+        <div class="embed-mount" id="yt-mount-a"></div>
+        <div class="embed-mount" id="yt-mount-b"></div>
+        <div class="embed-mount" id="tt-mount-a"></div>
+        <div class="embed-mount" id="tt-mount-b"></div>
+        <div class="screen-tag" id="screen-tag">DECK A</div>
+      </div>
+      <div class="vis-bar">
+        <span class="vis-label">ANALYZER</span>
+        <canvas id="visualizer"></canvas>
+        <div class="vis-modes">
+          <button class="vis-mode active" data-mode="bars">BARS</button>
+          <button class="vis-mode" data-mode="wave">WAVE</button>
+          <button class="vis-mode" data-mode="circle">CIRCLE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TABS ===================== -->
+<nav class="tabs" id="main-tabs">
+  <button class="tab-btn active" data-tab="game">
+    <svg viewBox="0 0 24 24"><path d="M7 8h10l2.2-2.2c.5-.5 1.3-.5 1.8 0l1.5 1.5c.7.7.2 1.9-.8 1.9H2.3c-1 0-1.5-1.2-.8-1.9l1.5-1.5c.5-.5 1.3-.5 1.8 0L7 8zm-3 5h2.4l.8 2h2.6l.8-2h4.8l.8 2h2.6l.8-2H20l1.6 4H2.4L4 13z" fill="currentColor"/></svg>GAME 3D</button>
+  <button class="tab-btn" data-tab="eq">
+    <svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16M5 9h14M5 15h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>EQUALIZER</button>
+  <button class="tab-btn" data-tab="xover">
+    <svg viewBox="0 0 24 24"><path d="M3 18c6 0 6-12 12-12M3 6c6 0 6 12 12 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>CROSSOVER</button>
+  <button class="tab-btn" data-tab="mixer">
+    <svg viewBox="0 0 24 24"><path d="M6 4v9M12 4v9M18 4v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3.5" y="14" width="5" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="14" width="5" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="15.5" y="14" width="5" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/></svg>MIXER</button>
+  <button class="tab-btn" data-tab="amp">
+    <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 12l2.5-3v6zM16 12l-2.5-3v6z" fill="currentColor"/></svg>POWER AMP</button>
+</nav>
+
+<!-- ===================== TAB: GAME 3D ===================== -->
+<section class="rack tab-panel game-panel active" id="tab-game">
+  <div class="game-shell" id="game-shell">
+    <canvas id="g3d-canvas"></canvas>
+
+    <!-- HUD atas -->
+    <div class="g3d-top">
+      <span class="g3d-chip" id="g3d-mode-chip"><span class="led"></span>MODE: JALAN</span>
+      <span class="g3d-chip" id="g3d-tpl-chip">FULL HOREG</span>
+      <span class="g3d-chip" id="g3d-bpm">128 BPM</span>
+      <div class="g3d-topbtns">
+        <button class="g3d-icon-btn" id="g3d-btn-help" title="Bantuan (H)">?</button>
+        <button class="g3d-icon-btn" id="g3d-btn-cam" title="Ganti kamera (C)">KAMERA</button>
+        <button class="g3d-icon-btn" id="g3d-btn-qual" title="Kualitas grafis">KUALITAS</button>
+        <button class="g3d-icon-btn" id="g3d-btn-fs" title="Layar penuh / keluar (V)">LAYAR PENUH</button>
+      </div>
+    </div>
+
+    <!-- status build (ghost) -->
+    <div class="g3d-buildstatus" id="g3d-buildstatus" hidden>
+      <button class="g3d-bs-btn" id="g3d-bs-rl">◀ PUTAR (Q)</button>
+      <button class="g3d-bs-btn" id="g3d-bs-rr">PUTAR ▶ (E)</button>
+      <button class="g3d-bs-btn" id="g3d-bs-up">NAIK +</button>
+      <button class="g3d-bs-btn" id="g3d-bs-dn">TURUN −</button>
+      <button class="g3d-bs-btn accent" id="g3d-bs-place">✔ TARUH</button>
+      <button class="g3d-bs-btn" id="g3d-bs-cancel">BATAL (Esc)</button>
+    </div>
+
+    <!-- tip -->
+    <div class="g3d-tip" id="g3d-tip"></div>
+
+    <!-- info fixture terpilih -->
+    <div class="g3d-selinfo g3d-ui" id="g3d-selinfo" hidden>
+      <div class="si-name"></div>
+      <div class="si-sub"></div>
+      <div class="si-row">
+        <button class="si-btn" id="si-op">BUKA OPERATOR (O)</button>
+        <button class="si-btn" id="si-close" title="Tutup panel (Esc)">TUTUP ✕</button>
+      </div>
+      <div class="si-row">
+        <button class="si-btn" id="si-rl">◀ (Q)</button>
+        <button class="si-btn" id="si-rr">(E) ▶</button>
+        <button class="si-btn" id="si-up">NAIK (R)</button>
+        <button class="si-btn" id="si-dn">TURUN (F)</button>
+      </div>
+      <div class="si-row">
+        <button class="si-btn" id="si-dup">DUPLIKAT (Ctrl+D)</button>
+        <button class="si-btn danger" id="si-del">HAPUS (Del)</button>
+      </div>
+    </div>
+
+    <!-- joystick mobile -->
+    <div class="g3d-joy" id="g3d-joy">
+      <div class="g3d-joy-base"></div>
+      <div class="g3d-joy-knob"></div>
+      <div class="g3d-joy-hint">ANALOG</div>
+    </div>
+
+    <!-- tombol aksi -->
+    <div class="g3d-actions">
+      <button class="g3d-fab" id="g3d-fab-op" title="Operator lighting (O)"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v11l-4 5H9l-4-5V4z" stroke="currentColor" stroke-width="1.8"/><path d="M9 8v3M12 8v3M15 8v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>OPERATOR</button>
+      <button class="g3d-fab" id="g3d-fab-build" title="Mode bangun (B)"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20l1.2-4.2L15.6 5.4a2 2 0 012.8 0l.2.2a2 2 0 010 2.8L8.2 18.8 4 20z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>BANGUN</button>
+      <button class="g3d-fab" id="g3d-fab-run" title="Lari (Shift)"><svg viewBox="0 0 24 24" fill="none"><path d="M13 4a1.6 1.6 0 100 3.2A1.6 1.6 0 0013 4zM9 20l2-5-2-2 2-4 3 2 3 .5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 13l-3 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>LARI</button>
+      <button class="g3d-fab" id="g3d-fab-jump" title="Lompat (Spasi)"><svg viewBox="0 0 24 24" fill="none"><path d="M12 20V6M6.5 11.5L12 6l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>LOMPAT</button>
+    </div>
+
+    <!-- katalog build -->
+    <div class="g3d-buildbar" id="g3d-buildbar" hidden>
+      <div class="g3d-bb-head">
+        <span class="g3d-bb-title">KATALOG ALAT</span>
+        <span class="g3d-bb-sub">klik alat → klik tanah untuk menaruh · geser objek untuk pindah</span>
+        <div id="g3d-jacket" style="display:flex;gap:4px"></div>
+        <button class="g3d-icon-btn g3d-bb-close" id="g3d-bb-close" title="Keluar mode bangun (B)">✕ KELUAR</button>
+      </div>
+      <div class="g3d-cattabs" id="g3d-buildtabs">
+        <button class="g3d-cattab active" data-cat="light">LIGHTING</button>
+        <button class="g3d-cattab" data-cat="sound">BOX SOUND</button>
+      </div>
+      <div class="g3d-catgrid g3d-cat" id="g3d-catgrid"></div>
+    </div>
+
+    <!-- panel operator -->
+    <aside class="g3d-opdrawer" id="g3d-opdrawer"></aside>
+
+    <!-- bantuan -->
+    <div class="g3d-help" id="g3d-help" hidden></div>
+
+    <!-- hint desktop -->
+    <div class="g3d-hint-desk">PC: <b>WASD</b> jalan · <b>B</b> bangun · <b>O</b> operator · <b>H</b> bantuan</div>
+
+    <!-- splash mulai -->
+    <div class="g3d-start" id="g3d-start">
+      <div class="g3d-start-card">
+        <div class="g3d-start-badge">SOUND &amp; LIGHTING OPERATOR</div>
+        <h2>NINDYAUDIO <em>GAME 3D</em></h2>
+        <p class="g3d-start-sub">Desa horeg malam hari. Jalan pakai karakter 3D, taruh BEAM · PARGOY · STROBO · BOX SOUND, lalu operasikan lewat MIXER DMX &amp; template gerakan — semua sinkron musik.</p>
+        <button class="g3d-start-btn" id="g3d-go">MASUK GAME</button>
+        <div class="g3d-start-meta">
+          <span>HP · joystick analog</span><span>PC · WASD + shortcut (H)</span><span>Layout tersimpan otomatis</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB: EQUALIZER ===================== -->
+<section class="rack tab-panel" id="tab-eq">
+  <div class="eq-grid">
+    <div class="eq-main">
+      <div class="panel-sub-title">GRAPHIC EQ · 10 BAND</div>
+      <div class="eq-faders" id="eq-faders"></div>
+    </div>
+    <div class="eq-side">
+      <div class="panel-sub-title">TONE MACRO</div>
+      <div class="eq-macro" id="eq-macro"></div>
+      <div class="panel-sub-title">PRESET</div>
+      <select id="eq-preset-select" class="sel"></select>
+      <div class="eq-preset-row">
+        <input type="text" id="eq-preset-name" class="text-input" placeholder="nama preset...">
+        <button class="btn" id="eq-preset-save">SIMPAN</button>
+        <button class="btn btn-danger" id="eq-preset-delete">HAPUS</button>
+      </div>
+      <button class="btn btn-ghost" id="eq-reset">RESET FLAT</button>
+      <div class="panel-sub-title">RENDER &amp; EXPORT</div>
+      <div class="render-box">
+        <button class="btn btn-success" id="render-btn">RENDER AUDIO (WAV)</button>
+        <button class="btn" id="download-btn" disabled>DOWNLOAD</button>
+        <div class="src-note" id="render-note">Render menerapkan EQ · Crossover · Power Amp ke sumber Deck aktif (file / URL CORS).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB: CROSSOVER ===================== -->
+<section class="rack tab-panel" id="tab-xover">
+  <div class="xover-controls">
+    <div class="ctrl-field">
+      <label>MODE</label>
+      <select id="xover-mode" class="sel">
+        <option value="full">FULLRANGE (BYPASS)</option>
+        <option value="2way" selected>2-WAY (SUB + TOP)</option>
+        <option value="3way">3-WAY (SUB + MID + HIGH)</option>
+      </select>
+    </div>
+    <div class="knob-mount" id="xover-freq-lm"></div>
+    <div class="knob-mount" id="xover-freq-mh"></div>
+    <div class="ctrl-field">
+      <label>SLOPE</label>
+      <select id="xover-slope" class="sel">
+        <option value="12">12 dB / okt</option>
+        <option value="24" selected>24 dB / okt (LR4)</option>
+      </select>
+    </div>
+    <div class="xover-note" id="xover-note">Filter aktif di jalur master. Output band dijumlahkan kembali ke bus power amp.</div>
+  </div>
+  <div class="xover-curve-wrap"><canvas id="xover-canvas"></canvas></div>
+  <div class="xover-bands" id="xover-bands"></div>
+</section>
+
+<!-- ===================== TAB: MIXER ===================== -->
+<section class="rack tab-panel" id="tab-mixer">
+  <div class="mixer-head">
+    <div class="panel-sub-title">CHANNEL STRIPS</div>
+    <div class="mixer-hint">DECK A &amp; DECK B = input audio · MIC = input mikrofon (awas feedback!) · Crossfader mem-blend A ↔ B</div>
+  </div>
+  <div class="mixer-strips" id="mixer-strips"></div>
+  <div class="xfader-wrap">
+    <span class="xf-label-a">A</span>
+    <input type="range" id="xfader" min="0" max="100" value="50">
+    <span class="xf-label-b">B</span>
+  </div>
+</section>
+
+<!-- ===================== TAB: POWER AMP ===================== -->
+<section class="rack tab-panel" id="tab-amp">
+  <div class="amp-grid">
+    <div class="amp-controls">
+      <div class="panel-sub-title">SETUP AMPLIFIER (SIMULASI)</div>
+      <div class="ctrl-field">
+        <label>POWER / CHANNEL</label>
+        <select id="amp-power" class="sel">
+          <option value="100">100 W</option><option value="300">300 W</option>
+          <option value="500">500 W</option><option value="1000" selected>1000 W</option>
+          <option value="2000">2000 W</option><option value="5000">5000 W</option>
+        </select>
+      </div>
+      <div class="ctrl-field">
+        <label>IMPEDANSI LOAD</label>
+        <select id="amp-load" class="sel"><option value="4">4 Ω</option><option value="8" selected>8 Ω</option></select>
+      </div>
+      <div class="knob-mount" id="amp-in-knob"></div>
+      <div class="knob-mount" id="amp-out-knob"></div>
+      <div class="amp-toggles">
+        <button class="toggle on" id="amp-limiter"><span class="tg-ind"></span>CLIP LIMITER</button>
+        <button class="toggle on" id="amp-protect"><span class="tg-ind"></span>PROTEKSI THERMAL</button>
+      </div>
+      <div class="thermal-box">
+        <div class="thermal-label">THERMAL <span id="fan-label">FAN 0%</span></div>
+        <div class="thermal-bar"><div class="thermal-fill" id="thermal-fill"></div></div>
+      </div>
+      <div class="amp-status" id="amp-status">READY — sinyal normal</div>
+    </div>
+    <div class="amp-meters">
+      <div class="panel-sub-title">OUTPUT WATT METER</div>
+      <canvas id="watt-canvas"></canvas>
+      <div class="clip-row">
+        <span class="clip-led" id="clip-l" title="Clip channel kiri">CLIP L</span>
+        <span class="clip-led" id="clip-r" title="Clip channel kanan">CLIP R</span>
+      </div>
+      <div class="panel-sub-title">LEVEL dBFS</div>
+      <div class="dbfs-row">
+        <div class="dbfs-ch"><span class="dbfs-name">L</span><div class="dbfs-meter" id="dbfs-l"></div></div>
+        <div class="dbfs-ch"><span class="dbfs-name">R</span><div class="dbfs-meter" id="dbfs-r"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="statusbar">
+  <span id="status-text">NindyAudio PRO v3.3 siap — MASUK GAME untuk mulai, muat musik di SOURCE PLAYER biar lighting LIVE.</span>
+  <span class="sb-right">SPACE play/pause · WASD jalan · B bangun · O operator DMX · K blackout · v3.3 SESUAI MENTAHAN · Web Audio + Three.js</span>
+</footer>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/audio-engine.js"></script>
+<script src="js/sources.js"></script>
+<script src="js/equalizer.js"></script>
+<script src="js/mixer.js"></script>
+<script src="js/crossover.js"></script>
+<script src="js/poweramp.js"></script>
+<script src="js/lighting-programs.js"></script>
+<script src="js/lighting-core.js"></script>
+<script src="js/game3d/g3d-core.js"></script>
+<script src="js/game3d/g3d-world.js"></script>
+<script src="js/game3d/g3d-character.js"></script>
+<script src="js/game3d/g3d-input.js"></script>
+<script src="js/game3d/g3d-fixtures.js"></script>
+<script src="js/game3d/g3d-programs.js"></script>
+<script src="js/game3d/g3d-operator.js"></script>
+<script src="js/game3d/g3d-main.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
